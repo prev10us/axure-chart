@@ -164,19 +164,6 @@ document.addEventListener("DOMContentLoaded", function () {
     var chart = echarts.init(document.getElementById("chart"));
 
     var option = {
-        // 标题按 Tvison TChart title 规范实现：show / text / textStyle(fontFamily/fontSize/fontWeight)
-        title: {
-            show: true,
-            text: "资源分类占比",
-            left: 18,
-            top: 10,
-            textStyle: {
-                color: "#000000",
-                fontFamily: "Microsoft YaHei",
-                fontSize: 16,
-                fontWeight: "bold"
-            }
-        },
         color: ["#3B82F6", "#10B981", "#F59E0B", "#8B5CF6"],
         tooltip: {
             trigger: "item",

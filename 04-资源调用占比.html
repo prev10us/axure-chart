@@ -201,19 +201,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         return {
             animationDuration: 600,
-            // 标题按 Tvison TChart title 规范实现：show / text / textStyle(fontFamily/fontSize/fontWeight)
-            title: {
-                show: true,
-                text: CFG.title,
-                left: 18,
-                top: 10,
-                textStyle: {
-                    color: "#000000",
-                    fontFamily: "Microsoft YaHei",
-                    fontSize: 16,
-                    fontWeight: "bold"
-                }
-            },
             tooltip: {
                 trigger: "item",
                 confine: true,
@@ -245,7 +232,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 type: "treemap",
                 left: 0,
                 right: 0,
-                top: 56,
+                top: 8,
                 bottom: -8,
                 squareRatio: 1.1,
                 sort: null,
