@@ -27,6 +27,7 @@
 
         .card {
             box-sizing: border-box;
+            position: relative;
             width: 100%;
             max-width: 560px;
             height: 100%;
@@ -58,6 +59,10 @@
         }
 
         .period {
+            position: absolute;
+            top: 14px;
+            right: 18px;
+            z-index: 2;
             display: flex;
             align-items: center;
             gap: 2px;
@@ -105,6 +110,12 @@
 <body>
 
 <div class="card">
+
+    <div class="period" id="period">
+        <button type="button" data-days="7">近7日</button>
+        <button type="button" data-days="30" class="active">近30日</button>
+        <button type="button" data-days="90">近90日</button>
+    </div>
 
     <div class="chart" id="chart"></div>
 
@@ -163,18 +174,41 @@ document.addEventListener("DOMContentLoaded", function () {
 
     var chart = echarts.init(document.getElementById("chart"));
 
-    // 由小到大排序（y 轴 inverse 后最大值显示在最上方）
-    var names = [
-        "堵点预警-实时",
-        "区域实时人流&活力指数",
-        "评诊治-拥堵延时指数-道路全量实时排行",
+    // 资源名称按调用次数降序排列（y 轴 inverse 后最大值显示在最上方）
+    var NAMES = [
+        "实时路口平均速度查询",
         "交通路况-原始路况-路况查询-2024版",
-        "实时路口平均速度查询"
+        "评诊治-拥堵延时指数-道路全量实时排行",
+        "区域实时人流&活力指数",
+        "堵点预警-实时"
     ];
 
-    var values = [15.3, 19.7, 24.1, 28.4, 32.6];
+    // 各统计周期的调用次数（与 NAMES 顺序一一对应，模拟数据）
+    var CFG = {
+        "seriesName": "调用次数",
+        "unit": "万次",
+        "periods": {
+            "7": [3.6, 4.8, 5.9, 6.9, 7.8],
+            "30": [15.3, 19.7, 24.1, 28.4, 32.6],
+            "90": [45.6, 59.8, 71.5, 84.2, 96.4]
+        }
+    };
 
-    var option = {
+    function build(days) {
+
+        var values = CFG.periods[days];
+
+        // x 轴最大值随周期动态计算，取整到合适的刻度步长
+        var maxV = Math.max.apply(null, values);
+        var raw = maxV * 1.2;
+        var steps = [1, 2, 5, 10, 20, 25, 50, 100];
+        var step = 100;
+        for (var i = 0; i < steps.length; i++) {
+            if (raw / steps[i] <= 5) { step = steps[i]; break; }
+        }
+        var axisMax = Math.ceil(raw / step) * step;
+
+        var option = {
         tooltip: {
             trigger: "axis",
             confine: true,
@@ -205,7 +239,7 @@ document.addEventListener("DOMContentLoaded", function () {
         grid: {
             left: 4,
             right: 46,
-            top: 8,
+            top: 40,
             bottom: 0,
             containLabel: true
         },
@@ -213,8 +247,8 @@ document.addEventListener("DOMContentLoaded", function () {
             type: "value",
             name: "调用次数(万次)",
             min: 0,
-            max: 40,
-            interval: 10,
+            max: axisMax,
+            interval: step,
             nameTextStyle: {
                 color: "rgba(0, 0, 0, 0.6)",
                 fontSize: 12,
@@ -240,12 +274,14 @@ document.addEventListener("DOMContentLoaded", function () {
         yAxis: {
             type: "category",
             inverse: true,
-            data: names,
+            data: NAMES,
             axisLabel: {
                 color: "rgba(0, 0, 0, 0.6)",
                 fontSize: 12,
-                width: 200,
-                overflow: "truncate"
+                // 类目名称仅展示前 7 个字符，完整名称在悬浮提示中展示
+                formatter: function (v) {
+                    return v.length > 7 ? v.slice(0, 7) + "…" : v;
+                }
             },
             axisLine: { show: false },
             axisTick: { show: false }
@@ -273,7 +309,37 @@ document.addEventListener("DOMContentLoaded", function () {
         ]
     };
 
-    chart.setOption(option);
+        return option;
+
+    }
+
+    function render(days) {
+        current = days;
+        var btns = document.querySelectorAll(".period button");
+        for (var i = 0; i < btns.length; i++) {
+            if (parseInt(btns[i].getAttribute("data-days"), 10) === days) {
+                btns[i].classList.add("active");
+            } else {
+                btns[i].classList.remove("active");
+            }
+        }
+        chart.setOption(build(days), true);
+    }
+
+    var current = 0;
+
+    var buttons = document.querySelectorAll(".period button");
+    for (var i = 0; i < buttons.length; i++) {
+        buttons[i].addEventListener("click", function () {
+            var d = parseInt(this.getAttribute("data-days"), 10);
+            if (d !== current) {
+                render(d);
+            }
+        });
+    }
+
+    var matched = /[?&]period=(7|30|90)/.exec(window.location.search);
+    render(matched ? parseInt(matched[1], 10) : 30);
 
     window.addEventListener("resize", function () {
         chart.resize();
