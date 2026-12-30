@@ -188,14 +188,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 数据点标签：数值较大时取整，避免标签过长
-    function shortLabel(v) {
-        if (v >= 1000) {
-            return Math.round(v).toLocaleString("en-US");
-        }
-        return Number(v).toFixed(CFG.decimals);
-    }
-
     // 十六进制颜色转 rgba，用于面积渐变填充
     function hexToRgba(hex, alpha) {
         var n = parseInt(hex.slice(1), 16);
@@ -303,29 +295,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 }])
             }
         };
-
-        // 近7日逐点展示数值；近30/90日在末点展示重点数据标签，避免标签拥挤
-        if (isSeven) {
-            series.label = {
-                show: true,
-                position: "top",
-                distance: 6,
-                color: "rgba(0, 0, 0, 0.6)",
-                fontSize: 12,
-                formatter: function (q) { return shortLabel(q.value); }
-            };
-            series.endLabel = { show: false };
-        } else {
-            series.label = { show: false };
-            series.endLabel = {
-                show: true,
-                distance: 6,
-                color: CFG.color,
-                fontSize: 12,
-                fontWeight: "bold",
-                formatter: function (q) { return shortLabel(q.value); }
-            };
-        }
 
         return {
             animationDuration: 600,
